@@ -549,7 +549,13 @@ static void build_tune(const dt_model_t *m) {
     if (m->swr < 9.995f) dt_fmt_fixed(b1, m->swr, 2); else strcpy(b1, "HI");
     dt_text(14, y + 4, &dt_font_huge, T->strong, DT_LEFT, dt_strdup(b1));
     const char *tag = m->swr <= 1.5f ? "GOOD" : m->swr <= 2.0f ? "OK" : "HIGH";
-    dt_text(DT_W - 14, y + 26, &dt_font_big, m->swr <= 1.5f ? T->good : m->swr <= 2.0f ? T->text : T->warn, DT_RIGHT, tag);
+    dt_color_t tc = m->swr <= 1.5f ? T->good : m->swr <= 2.0f ? T->text : T->warn;
+#if DT_SMALL
+    // 2.8": no room for the warning under the meter, so it takes the verdict's place
+    // (a verdict on uncalibrated readings means little, as with the stars)
+    if (m->uncal) { tag = "NO CAL"; tc = T->warn; }
+#endif
+    dt_text(DT_W - 14, y + 26, &dt_font_big, tc, DT_RIGHT, tag);
     if (m->tune_best > 0.0f && m->tune_best < 9.995f) {
       char *p = cat(b1, "best "); dt_fmt_fixed(p, m->tune_best, 2);
       dt_text(DT_W - 14, y + 56, &dt_font_small, T->muted, DT_RIGHT, dt_strdup(b1));
@@ -630,9 +636,7 @@ static void build_tune(const dt_model_t *m) {
     dt_text(18, y + 18, &dt_font_small, T->muted, DT_LEFT, "No calibration covers this frequency.");
   } else
     wrap(18, y, DT_W - 36, &dt_font_small, T->para, "FREQ or tap the frequency to type one. Jog or " MINUS " / + moves it, STEP sets the step. White line: best SWR seen.", 15);
-#else
-  if (m->uncal) dt_text(18, y, &dt_font_bodyb, T->warn, DT_LEFT, "NOT CALIBRATED");
-#endif
+#endif                // 2.8": the warning is in the hero, in place of the verdict
 }
 
 static const char *const cal_part[3] = {"OPEN", "SHORT", "LOAD"};
@@ -1021,9 +1025,18 @@ static void build_swr_chart(const dt_model_t *m) {
     dt_text(DT_CHART_PX + 4, SY(g) - 13, &dt_font_small, T->muted, DT_LEFT, dt_strdup(b));
   }
   dt_hdash(DT_CHART_PX, SY(2), DT_CHART_PW, 1, 4, 3, T->two_line);
+#if DT_SMALL
+  // 2.8": the marker card ends right above the frame. With the scale topping out
+  // at 2 the label would sit on it: put it inside, top right (the band name is top left)
+  if (top <= 2) dt_text(DT_CHART_PX + DT_CHART_PW - 4, y0 + 3, &dt_font_small, T->two_line, DT_RIGHT, "2:1");
+  else {
+#endif
   dt_text(DT_CHART_PX + 4, SY(2) - 13, &dt_font_small, T->two_line, DT_LEFT, "2:1");
   char b[6]; dt_fmt_uint(b, (uint32_t)top);
   dt_text(DT_CHART_PX + 4, y0 + 3, &dt_font_small, T->muted, DT_LEFT, dt_strdup(b));
+#if DT_SMALL
+  }
+#endif
   if (m->chart_n >= 2) {
     for (int i = 0; i < m->chart_n; i++) { dt_pts[2 * i] = chart_x(m, i); dt_pts[2 * i + 1] = SY(m->ca[i]); }
     dt_polyline(dt_pts, m->chart_n, 2, T->trace_color);
@@ -1103,6 +1116,11 @@ static void build_chart(const dt_model_t *m) {
     p = dt_fmt_fixed(p, m->x < 0 ? -m->x : m->x, 1);
     cat(p, " " OHM);
     dt_text(18, y + 62, &dt_font_body, T->text, DT_LEFT, dt_strdup(b1));
+#if DT_SMALL
+    // 2.8": no free line under the chart, so the warning takes the return loss's place
+    if (!m->cal) dt_text(DT_W - 14, y + 62, &dt_font_body, T->warn, DT_RIGHT, "NO CAL");
+    else
+#endif
     if (m->swr > 1.0005f && m->swr < 99) {             // return loss from SWR
       float g = (m->swr - 1) / (m->swr + 1);
       p = cat(b2, "RL "); p = dt_fmt_fixed(p, -20.0f * log10f(g), 1); cat(p, " dB");
@@ -1115,8 +1133,10 @@ static void build_chart(const dt_model_t *m) {
     case DT_CHART_RX:    build_rx_chart(m); break;
     default:             build_swr_chart(m); break;
   }
+#if !DT_SMALL          // 2.8": the axis labels sit on this line (NO CAL is in the marker card)
   if (m->note)
     dt_text(DT_W / 2, DT_KEYS_Y - 16, &dt_font_small, T->muted, DT_CENTER, m->note);
+#endif
   soft_keys(m);
 }
 
