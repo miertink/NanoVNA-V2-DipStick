@@ -346,6 +346,17 @@ void ui_touch_cal_exec(void) {
 	touch_cal_run();
 	dt_ui_landscape(false);
 }
+#ifndef DISPLAY_ST7796
+// 2.8": the touch is still on the V2 default from globals.cpp. That default is
+// generic: on a panel with other offsets, or X and Y swapped, taps land
+// elsewhere (on the title, which opens HELP). Only the three crosses find this
+// unit's values; once they are saved the numbers no longer match the default.
+int dt_touch_needs_cal(void) {
+	return config.touch_cal[0] == 1950 && config.touch_cal[1] == 1900 &&
+	       config.touch_cal[2] == -90 && config.touch_cal[3] == -120 &&
+	       !(config.ui_options & UI_OPTIONS_TOUCH_SWAP);
+}
+#endif
 // USB commands here are handled between draws, never queued behind one: nothing to wait for
 bool dt_console_waiting(void) { return false; }
 void dt_ui_mode_normal(void) {}

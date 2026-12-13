@@ -1017,6 +1017,12 @@ void dt_ui_start(void) {
     dt_select_band(b);
     dt_go(V_CHECK, 0);
   }
+#if defined(DT_V2) && DT_SMALL
+  // 2.8": first start, or the touch was never calibrated: the crosses come up
+  // before anything else (the default can send taps onto the title -> HELP).
+  // Cancelled with the jog, they come back at the next power-on.
+  if (dt_touch_needs_cal()) { ui_touch_cal_exec(); U.dirty = true; }
+#endif
 }
 
 //------------------------------------------------------------------------------

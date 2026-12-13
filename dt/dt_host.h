@@ -195,6 +195,9 @@ int  touch_check(void);
 #define ui_mode_normal dt_ui_mode_normal
 void touch_position(int *x, int *y);           // landscape pixels, calibrated
 void ui_touch_cal_exec(void);
+#ifndef DISPLAY_ST7796
+int  dt_touch_needs_cal(void);              // 2.8": touch still on the V2 default, never calibrated here
+#endif
 bool dt_console_waiting(void);                 // a USB command waits for the screen: never, on the V2
 void ui_mode_normal(void);
 void ui_enter_dfu(void);                       // warm reset into the bootloader
