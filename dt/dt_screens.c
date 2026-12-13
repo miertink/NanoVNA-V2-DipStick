@@ -96,7 +96,12 @@ static void status_bar(const dt_model_t *m) {
     dt_text(hx + 8, 4, &dt_font_small, T->muted, DT_CENTER, "?");
     w += 17;
   }
+#if !DT_SMALL
   dt_vline(x + w, 0, h, 1, T->border);
+#endif
+  // 2.8": no divider after the title. The right-hand cells bring their own,
+  // and on a narrow bar the two dividers framed a few empty pixels that read
+  // as a blank cell ("ANTENNA CHECK ? | | 20m")
   // right side cells, laid out from the right edge
   int r = DT_W;
   if (m->battery >= 0) {
