@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DipStick for the 2.8" NanoVNA V2_2 – web flasher</title>
+<meta name="description" content="Flash the DipStick antenna analyser firmware onto a 2.8-inch NanoVNA V2_2 (S-A-A-2) from the browser.">
+<style>
+:root{--bg:#0d0e12;--card:#171920;--card2:#1f222b;--line:#2b2f3b;--fg:#ececf1;--dim:#9497a6;
+--acc:#3d6bff;--yel:#ffcd00;--grn:#00a651;--red:#e4002b;--r:12px}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:#7fa0ff}
+.wrap{max-width:780px;margin:0 auto;padding:20px 16px 40px}
+header{position:relative;display:flex;align-items:center;justify-content:center;padding:22px 16px 26px;
+background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+header svg.logo{width:100%;max-width:360px;height:auto;display:block}
+.stripe{position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--acc) 0 70%,var(--yel) 70%)}
+.flags{position:absolute;top:10px;right:12px;display:flex;gap:8px}
+.flags a{display:block;line-height:0;opacity:.35}.flags a.on{opacity:1}.flags a:hover{opacity:.8}
+.flags svg{width:24px;height:16px;border-radius:2px}
+h1{font-size:26px;margin:24px 0 6px}
+.lead{color:var(--dim);margin:0 0 8px}
+.card{margin-top:16px;padding:6px 20px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.card h2{font-size:14px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin:14px 0 6px}
+.card h2 b{color:var(--yel)}
+.card h3{font-size:16px;margin:16px 0 4px}
+.card.risk{border-color:#6b5a12;background:#1d1a10}
+.card.risk h2{color:var(--yel)}
+li{margin:6px 0}
+code,.k{background:var(--card2);padding:1px 6px;border-radius:5px;white-space:nowrap}
+.k{border:1px solid var(--line);font-size:14px}
+.small{color:var(--dim);font-size:14px}
+.fig{display:block;margin:12px -8px}.fig img{display:block;width:100%;height:auto;border-radius:10px}
+footer{margin-top:22px;color:var(--dim);font-size:13px;text-align:center}
+main{display:none}main.on{display:block}
+/* flasher */
+.flasher{margin:14px 0 8px;padding:16px;background:var(--card2);border:1px dashed var(--line);border-radius:var(--r)}
+.flasher fieldset{border:0;margin:0 0 10px;padding:0}
+.flasher label{display:flex;gap:10px;align-items:flex-start;margin:6px 0;cursor:pointer}
+.flasher input[type=checkbox],.flasher input[type=radio]{width:18px;height:18px;margin:3px 0 0;flex:none;accent-color:var(--acc)}
+.fwinfo{margin:2px 0 10px 28px;font:13px/1.4 Consolas,Menlo,monospace;color:var(--dim);word-break:break-all}
+.fwinfo.ok{color:#5fd38d}.fwinfo.bad{color:#ff6b6b}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 10px}
+.btn{font:inherit;font-size:17px;font-weight:600;color:#fff;background:var(--acc);border:0;border-radius:10px;padding:11px 26px;cursor:pointer}
+.btn.go{background:var(--grn)}
+.btn.alt{background:#5b6475}
+.btn:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.35;cursor:not-allowed;filter:none}
+.bar{height:10px;background:#0d0e12;border-radius:5px;overflow:hidden}
+.bar div{height:100%;width:0;background:var(--grn);transition:width .15s}
+.status{margin:10px 0 4px;min-height:1.5em}
+.status.ok{color:#5fd38d}.status.warn{color:var(--yel)}.status.err{color:#ff6b6b}
+details{margin-top:8px;color:var(--dim);font-size:13px}
+pre{margin:6px 0 0;max-height:180px;overflow:auto;background:#0d0e12;padding:8px;border-radius:6px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<svg class="logo" viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DipStick for the 2.8-inch NanoVNA V2_2">
+<g fill="none" stroke="#3d6bff" stroke-width="2.5"><circle cx="60" cy="60" r="46"/><circle cx="83" cy="60" r="23"/><circle cx="98" cy="60" r="8"/>
+<path d="M14 60h92"/><path d="M106 60a46 46 0 0 0-46-46" stroke-opacity=".5"/><path d="M106 60a46 46 0 0 1-46 46" stroke-opacity=".5"/></g>
+<circle cx="74" cy="52" r="5" fill="#ffcd00"/>
+<text x="126" y="62" font-family="'Segoe UI',system-ui,sans-serif" font-size="44" font-weight="800" fill="#ececf1">DipStick</text>
+<text x="128" y="92" font-family="'Segoe UI',system-ui,sans-serif" font-size="19" font-weight="600" fill="#9497a6">NanoVNA V2_2 · 2.8"</text>
+</svg>
+<nav class="flags"><a href="#pt" data-l="pt" title="Português"><svg viewBox="0 0 20 14"><rect width="20" height="14" fill="#009c3b"/><polygon points="10,1.6 18.4,7 10,12.4 1.6,7" fill="#ffdf00"/><circle cx="10" cy="7" r="3.3" fill="#002776"/></svg></a><a href="#es" data-l="es" title="Español"><svg viewBox="0 0 20 14"><rect width="20" height="14" fill="#c60b1e"/><rect y="3.5" width="20" height="7" fill="#ffc400"/></svg></a><a href="#en" data-l="en" title="English"><svg viewBox="0 0 20 14"><rect width="20" height="14" fill="#fff"/><path d="M0 0h20v1.08H0zM0 2.15h20v1.08H0zM0 4.31h20v1.08H0zM0 6.46h20v1.08H0zM0 8.62h20v1.08H0zM0 10.77h20v1.08H0zM0 12.92h20V14H0z" fill="#b22234"/><rect width="9" height="7.54" fill="#3c3b6e"/></svg></a></nav>
+<div class="stripe"></div>
+</header>
+
+<!-- ============================== PORTUGUÊS ============================== -->
+<main lang="pt">
+<h1>Gravar o DipStick no NanoVNA V2_2 de 2,8"</h1>
+<p class="lead">O DipStick é um firmware de analisador de antenas: SWR, ajuste e gráficos em telas simples. Esta página grava o DipStick no seu NanoVNA direto pelo navegador: sem instalar programas, sem compilar.</p>
+
+<section class="card risk"><h2>Aviso</h2>
+<p>Firmware <b>não oficial e experimental</b> (versão de teste 0.4). O download e a gravação são <b>por sua conta e risco</b>: o autor não se responsabiliza por danos ao aparelho, perda de dados ou medidas erradas. O bootloader do NanoVNA não é tocado na gravação, então sempre dá para voltar ao firmware original (veja o fim da página).</p></section>
+
+<section class="card"><h2>Você vai precisar de</h2><ul>
+<li>Um <b>NanoVNA V2_2 com tela de 2,8"</b> (S-A-A-2). No firmware original, <span class="k">CONFIG › VERSION</span> mostra <i>Board: NanoVNA V2_2</i>. Não serve para NanoVNA-H, H4, V2 Plus4 nem para o SAA-2N de 4".</li>
+<li>Um cabo USB <b>de dados</b> (alguns cabos só carregam).</li>
+<li>Um computador com <b>Chrome</b> ou <b>Edge</b> (Windows 10/11, Mac ou Linux). Firefox, Safari e celular não servem.</li>
+<li>O kit de calibração (OPEN, SHORT, LOAD): depois de gravar, é preciso calibrar de novo.</li>
+<li>Feche o NanoVNA-QT, o NanoVNA-Saver ou qualquer outro programa que use o aparelho.</li></ul></section>
+
+<section class="card"><h2><b>1</b> · Achar o NanoVNA no Windows</h2>
+<p>Serve para saber em qual porta COM o aparelho está e confirmar que o Windows o reconhece. No Windows 10 e 11 não precisa instalar driver.</p>
+<ol><li>Ligue o NanoVNA e conecte-o ao computador pelo cabo USB.</li>
+<li>Abra o <b>Gerenciador de Dispositivos</b>: tecle <span class="k">Windows + X</span> e escolha <i>Gerenciador de Dispositivos</i>.</li>
+<li>Abra <b>Portas (COM e LPT)</b>. O NanoVNA aparece como <b>Dispositivo Serial USB (COMx)</b>. Anote o número.</li>
+<li>Na dúvida, tire o cabo: o item que some é o NanoVNA. Para ter certeza, clique duas vezes nele › <i>Detalhes</i> › <i>IDs de hardware</i>: deve aparecer <code>VID_04B4&amp;PID_0008</code>.</li></ol>
+<a class="fig" href="img/devmgr-pt.svg"><img src="img/devmgr-pt.svg" width="760" height="440" alt="Gerenciador de Dispositivos com o NanoVNA em Portas (COM e LPT)" loading="lazy"></a>
+<p class="small">Não apareceu? Troque o cabo ou a porta USB e confira se o aparelho está ligado. No Mac e no Linux este passo não existe: o navegador já lista o aparelho.</p></section>
+
+<section class="card"><h2><b>2</b> · Colocar o NanoVNA no modo download</h2>
+<p>O modo download (bootloader) é um programa pequeno, de fábrica, que recebe o firmware novo. Ele não desenha nada: a tela fica <b>branca</b> ou parada na última imagem. Isso é normal. Escolha um caminho:</p>
+<h3>A · Pelo menu</h3><ul>
+<li><b>Firmware original:</b> <span class="k">CONFIG › BOOTLOAD › RESET AND ENTER</span> (em algumas versões, <span class="k">CONFIG › SETTINGS › BOOTLOAD</span>).</li>
+<li><b>DipStick já instalado:</b> <span class="k">Settings › Firmware update</span>, toque duas vezes. Ou pule este passo: no passo 3, o botão <i>Reiniciar em modo download</i> faz isso pelo cabo.</li></ul>
+<h3>B · Pelo jog, ao ligar (vale com qualquer firmware)</h3>
+<a class="fig" href="img/jog-pt.svg"><img src="img/jog-pt.svg" width="760" height="430" alt="Desligue, empurre o jog para o ▲, ligue e solte: tela branca" loading="lazy"></a>
+<p class="small">O jog é a alavanquinha ao lado das marcas ▲ ■ ▼, abaixo dos conectores. Com o DipStick já instalado, também vale segurar o jog <b>apertado</b> (■) ao ligar.</p></section>
+
+<section class="card"><h2><b>3</b> · Gravar</h2>
+<ol><li>Marque as duas caixas abaixo e clique em <b>Conectar</b>.</li>
+<li>Na janela do navegador, escolha a porta do NanoVNA (a mesma COM do passo 1) e clique em <b>Conectar</b>.</li></ol>
+<a class="fig" href="img/picker-pt.svg"><img src="img/picker-pt.svg" width="760" height="300" alt="Janela do navegador para escolher a porta serial" loading="lazy"></a>
+<ol start="3"><li>Clique em <b>Gravar</b> e espere a barra chegar ao fim (menos de um minuto). <b>Não desligue o aparelho nem tire o cabo</b> durante a gravação.</li></ol>
+<div class="slot"></div>
+<p class="small">Se a gravação parar no meio, sem pânico: o aparelho continua no modo download. Reconecte o cabo, clique em Conectar e grave de novo.</p></section>
+
+<section class="card"><h2><b>4</b> · Primeiro uso</h2><ol>
+<li>O aparelho reinicia sozinho no DipStick. Até calibrar o toque, use o jog: empurre para mover, aperte para escolher, segure apertado para voltar.</li>
+<li><span class="k">Settings › Touch calibration</span>: toque nas três cruzes, de preferência com uma caneta stylus ou a unha.</li>
+<li><span class="k">Calibrate</span>: escolha a faixa e rosqueie OPEN, SHORT e LOAD na <b>PORT 1</b> (o conector <b>CH0</b>) quando pedir. Para conferir: com o LOAD na CH0, o Antenna Check deve mostrar SWR 1.0.</li>
+<li>Tela de cabeça para baixo? <span class="k">Settings › Screen</span>. Jog ao contrário? <span class="k">Settings › Jog direction</span>.</li></ol></section>
+
+<section class="card"><h2>Se algo não funcionar</h2><ul>
+<li><b>"Navegador não suportado":</b> use Chrome ou Edge num computador.</li>
+<li><b>A janela do navegador vem vazia:</b> cabo só de carga, aparelho desligado ou outro programa usando a porta.</li>
+<li><b>"O aparelho não respondeu":</b> tire e ponha o cabo e tente de novo; confira se escolheu a COM certa.</li>
+<li><b>Linux:</b> se a porta não abrir, adicione seu usuário ao grupo <code>dialout</code> e entre de novo na sessão.</li>
+<li><b>Sem navegador compatível:</b> o mesmo arquivo <a href="firmware/NanoVNA-V2_2-2.8-DipStick-test-0.4.bin">.bin</a> grava pelo NanoVNA-QT (<i>Device › Update firmware</i>) ou pelo <code>bootload_firmware.py</code> do repositório.</li></ul></section>
+
+<section class="card"><h2>Voltar ao firmware original</h2>
+<p>Baixe o firmware do V2_2 em <a href="https://nanorfe.com/nanovna-firmware.html">nanorfe.com</a>, coloque o aparelho no modo download (passo 2), escolha <b>Outro arquivo .bin</b> no passo 3 e grave. A página só aceita arquivos feitos para o endereço 0x08004000, que é o caso do firmware do NanoVNA V2.</p></section>
+<footer>DipStick: Dude Tested (HamRadioDude) · porte V2: ukbodypilot · porte 2,8": miertink · <a href="https://github.com/miertink/NanoVNA-V2-DipStick">código e releases</a> · GPL-3.0</footer>
+</main>
+
+<!-- ============================== ESPAÑOL ============================== -->
+<main lang="es">
+<h1>Grabar DipStick en el NanoVNA V2_2 de 2,8"</h1>
+<p class="lead">DipStick es un firmware de analizador de antenas: ROE, ajuste y gráficos en pantallas sencillas. Esta página graba DipStick en tu NanoVNA directamente desde el navegador: sin instalar programas, sin compilar.</p>
+
+<section class="card risk"><h2>Aviso</h2>
+<p>Firmware <b>no oficial y experimental</b> (versión de prueba 0.4). La descarga y la grabación son <b>bajo tu propia responsabilidad</b>: el autor no responde por daños al equipo, pérdida de datos ni medidas erróneas. La grabación no toca el bootloader del NanoVNA, así que siempre se puede volver al firmware original (ver el final de la página).</p></section>
+
+<section class="card"><h2>Necesitarás</h2><ul>
+<li>Un <b>NanoVNA V2_2 con pantalla de 2,8"</b> (S-A-A-2). En el firmware original, <span class="k">CONFIG › VERSION</span> muestra <i>Board: NanoVNA V2_2</i>. No sirve para NanoVNA-H, H4, V2 Plus4 ni para el SAA-2N de 4".</li>
+<li>Un cable USB <b>de datos</b> (algunos cables solo cargan).</li>
+<li>Un ordenador con <b>Chrome</b> o <b>Edge</b> (Windows 10/11, Mac o Linux). Firefox, Safari y el móvil no sirven.</li>
+<li>El kit de calibración (OPEN, SHORT, LOAD): después de grabar hay que calibrar de nuevo.</li>
+<li>Cierra NanoVNA-QT, NanoVNA-Saver o cualquier otro programa que use el equipo.</li></ul></section>
+
+<section class="card"><h2><b>1</b> · Encontrar el NanoVNA en Windows</h2>
+<p>Sirve para saber en qué puerto COM está el equipo y confirmar que Windows lo reconoce. En Windows 10 y 11 no hace falta instalar driver.</p>
+<ol><li>Enciende el NanoVNA y conéctalo al ordenador con el cable USB.</li>
+<li>Abre el <b>Administrador de dispositivos</b>: pulsa <span class="k">Windows + X</span> y elige <i>Administrador de dispositivos</i>.</li>
+<li>Abre <b>Puertos (COM y LPT)</b>. El NanoVNA aparece como <b>Dispositivo serie USB (COMx)</b>. Apunta el número.</li>
+<li>Si dudas, desconecta el cable: el elemento que desaparece es el NanoVNA. Para asegurarte, haz doble clic › <i>Detalles</i> › <i>Id. de hardware</i>: debe aparecer <code>VID_04B4&amp;PID_0008</code>.</li></ol>
+<a class="fig" href="img/devmgr-es.svg"><img src="img/devmgr-es.svg" width="760" height="440" alt="Administrador de dispositivos con el NanoVNA en Puertos (COM y LPT)" loading="lazy"></a>
+<p class="small">¿No aparece? Cambia el cable o el puerto USB y comprueba que el equipo está encendido. En Mac y Linux este paso no existe: el navegador ya muestra el equipo.</p></section>
+
+<section class="card"><h2><b>2</b> · Poner el NanoVNA en modo descarga</h2>
+<p>El modo descarga (bootloader) es un pequeño programa de fábrica que recibe el firmware nuevo. No dibuja nada: la pantalla queda <b>blanca</b> o congelada en la última imagen. Es normal. Elige un camino:</p>
+<h3>A · Por el menú</h3><ul>
+<li><b>Firmware original:</b> <span class="k">CONFIG › BOOTLOAD › RESET AND ENTER</span> (en algunas versiones, <span class="k">CONFIG › SETTINGS › BOOTLOAD</span>).</li>
+<li><b>DipStick ya instalado:</b> <span class="k">Settings › Firmware update</span>, pulsa dos veces. O sáltate este paso: en el paso 3, el botón <i>Reiniciar en modo descarga</i> lo hace por el cable.</li></ul>
+<h3>B · Con el jog, al encender (vale con cualquier firmware)</h3>
+<a class="fig" href="img/jog-es.svg"><img src="img/jog-es.svg" width="760" height="430" alt="Apaga, empuja el jog hacia ▲, enciende y suelta: pantalla blanca" loading="lazy"></a>
+<p class="small">El jog es la palanquita junto a las marcas ▲ ■ ▼, debajo de los conectores. Con DipStick ya instalado, también vale mantener el jog <b>pulsado</b> (■) al encender.</p></section>
+
+<section class="card"><h2><b>3</b> · Grabar</h2>
+<ol><li>Marca las dos casillas de abajo y pulsa <b>Conectar</b>.</li>
+<li>En la ventana del navegador, elige el puerto del NanoVNA (el mismo COM del paso 1) y pulsa <b>Conectar</b>.</li></ol>
+<a class="fig" href="img/picker-es.svg"><img src="img/picker-es.svg" width="760" height="300" alt="Ventana del navegador para elegir el puerto serie" loading="lazy"></a>
+<ol start="3"><li>Pulsa <b>Grabar</b> y espera a que la barra llegue al final (menos de un minuto). <b>No apagues el equipo ni quites el cable</b> durante la grabación.</li></ol>
+<div class="slot"></div>
+<p class="small">Si la grabación se corta, tranquilo: el equipo sigue en modo descarga. Reconecta el cable, pulsa Conectar y graba de nuevo.</p></section>
+
+<section class="card"><h2><b>4</b> · Primer uso</h2><ol>
+<li>El equipo se reinicia solo en DipStick. Hasta calibrar el táctil, usa el jog: empuja para moverte, pulsa para elegir, mantén pulsado para volver.</li>
+<li><span class="k">Settings › Touch calibration</span>: toca las tres cruces, mejor con un lápiz táctil o la uña.</li>
+<li><span class="k">Calibrate</span>: elige la banda y enrosca OPEN, SHORT y LOAD en el <b>PORT 1</b> (el conector <b>CH0</b>) cuando lo pida. Para comprobar: con la LOAD en CH0, Antenna Check debe mostrar ROE 1.0.</li>
+<li>¿Pantalla al revés? <span class="k">Settings › Screen</span>. ¿Jog invertido? <span class="k">Settings › Jog direction</span>.</li></ol></section>
+
+<section class="card"><h2>Si algo no funciona</h2><ul>
+<li><b>"Navegador no compatible":</b> usa Chrome o Edge en un ordenador.</li>
+<li><b>La ventana del navegador sale vacía:</b> cable solo de carga, equipo apagado u otro programa usando el puerto.</li>
+<li><b>"El equipo no respondió":</b> desconecta y conecta el cable y prueba otra vez; comprueba que elegiste el COM correcto.</li>
+<li><b>Linux:</b> si el puerto no abre, añade tu usuario al grupo <code>dialout</code> y vuelve a iniciar sesión.</li>
+<li><b>Sin navegador compatible:</b> el mismo archivo <a href="firmware/NanoVNA-V2_2-2.8-DipStick-test-0.4.bin">.bin</a> se graba con NanoVNA-QT (<i>Device › Update firmware</i>) o con <code>bootload_firmware.py</code> del repositorio.</li></ul></section>
+
+<section class="card"><h2>Volver al firmware original</h2>
+<p>Descarga el firmware del V2_2 en <a href="https://nanorfe.com/nanovna-firmware.html">nanorfe.com</a>, pon el equipo en modo descarga (paso 2), elige <b>Otro archivo .bin</b> en el paso 3 y graba. La página solo acepta archivos hechos para la dirección 0x08004000, como el firmware del NanoVNA V2.</p></section>
+<footer>DipStick: Dude Tested (HamRadioDude) · port V2: ukbodypilot · port 2,8": miertink · <a href="https://github.com/miertink/NanoVNA-V2-DipStick">código y versiones</a> · GPL-3.0</footer>
+</main>
+
+<!-- ============================== ENGLISH ============================== -->
+<main lang="en">
+<h1>Flash DipStick onto the 2.8" NanoVNA V2_2</h1>
+<p class="lead">DipStick is an antenna analyser firmware: SWR, tuning and charts on simple screens. This page puts DipStick on your NanoVNA straight from the browser: nothing to install, no compiling.</p>
+
+<section class="card risk"><h2>Disclaimer</h2>
+<p><b>Unofficial, experimental</b> firmware (test version 0.4). Downloading and flashing it is <b>at your own risk</b>: the author is not liable for damage to the unit, lost data or wrong readings. Flashing never touches the NanoVNA's bootloader, so you can always go back to the stock firmware (see the end of this page).</p></section>
+
+<section class="card"><h2>You will need</h2><ul>
+<li>A <b>NanoVNA V2_2 with the 2.8" screen</b> (S-A-A-2). On the stock firmware, <span class="k">CONFIG › VERSION</span> shows <i>Board: NanoVNA V2_2</i>. Not for the NanoVNA-H, H4, V2 Plus4 or the 4" SAA-2N.</li>
+<li>A USB <b>data</b> cable (some cables only charge).</li>
+<li>A computer with <b>Chrome</b> or <b>Edge</b> (Windows 10/11, Mac or Linux). Firefox, Safari and phones can't do this.</li>
+<li>The calibration kit (OPEN, SHORT, LOAD): you calibrate again after flashing.</li>
+<li>Close NanoVNA-QT, NanoVNA-Saver or any other program that talks to the unit.</li></ul></section>
+
+<section class="card"><h2><b>1</b> · Find the NanoVNA in Windows</h2>
+<p>This tells you which COM port the unit is on and confirms Windows sees it. Windows 10 and 11 need no driver.</p>
+<ol><li>Switch the NanoVNA on and plug it into the computer with the USB cable.</li>
+<li>Open <b>Device Manager</b>: press <span class="k">Windows + X</span> and pick <i>Device Manager</i>.</li>
+<li>Open <b>Ports (COM &amp; LPT)</b>. The NanoVNA shows as <b>USB Serial Device (COMx)</b>. Note the number.</li>
+<li>Not sure? Unplug the cable: the entry that disappears is the NanoVNA. To be certain, double-click it › <i>Details</i> › <i>Hardware Ids</i>: it should read <code>VID_04B4&amp;PID_0008</code>.</li></ol>
+<a class="fig" href="img/devmgr-en.svg"><img src="img/devmgr-en.svg" width="760" height="440" alt="Device Manager with the NanoVNA under Ports (COM &amp; LPT)" loading="lazy"></a>
+<p class="small">Nothing there? Try another cable or USB port and check that the unit is on. Mac and Linux skip this step: the browser lists the unit directly.</p></section>
+
+<section class="card"><h2><b>2</b> · Put the NanoVNA in download mode</h2>
+<p>Download mode (the bootloader) is a small factory program that receives the new firmware. It draws nothing: the screen goes <b>white</b> or stays frozen on the last picture. That's normal. Pick one way in:</p>
+<h3>A · From the menu</h3><ul>
+<li><b>Stock firmware:</b> <span class="k">CONFIG › BOOTLOAD › RESET AND ENTER</span> (on some versions, <span class="k">CONFIG › SETTINGS › BOOTLOAD</span>).</li>
+<li><b>DipStick already installed:</b> <span class="k">Settings › Firmware update</span>, press twice. Or skip this: in step 3, the <i>Restart in download mode</i> button does it over the cable.</li></ul>
+<h3>B · With the jog at power-on (works with any firmware)</h3>
+<a class="fig" href="img/jog-en.svg"><img src="img/jog-en.svg" width="760" height="430" alt="Switch off, push the jog towards ▲, switch on and let go: white screen" loading="lazy"></a>
+<p class="small">The jog is the small lever next to the ▲ ■ ▼ marks, below the connectors. With DipStick already installed, holding the jog <b>pressed in</b> (■) at power-on works too.</p></section>
+
+<section class="card"><h2><b>3</b> · Flash</h2>
+<ol><li>Tick both boxes below and click <b>Connect</b>.</li>
+<li>In the browser's window, pick the NanoVNA's port (the same COM as in step 1) and click <b>Connect</b>.</li></ol>
+<a class="fig" href="img/picker-en.svg"><img src="img/picker-en.svg" width="760" height="300" alt="The browser's serial port window" loading="lazy"></a>
+<ol start="3"><li>Click <b>Flash</b> and wait for the bar to fill (under a minute). <b>Don't switch the unit off or pull the cable</b> while it writes.</li></ol>
+<div class="slot"></div>
+<p class="small">If writing stops halfway, don't worry: the unit stays in download mode. Plug the cable back in, click Connect and flash again.</p></section>
+
+<section class="card"><h2><b>4</b> · First start</h2><ol>
+<li>The unit restarts into DipStick by itself. Until touch is calibrated, use the jog: push to move, press in to select, hold in to go back.</li>
+<li><span class="k">Settings › Touch calibration</span>: touch the three crosses, ideally with a stylus or a fingernail.</li>
+<li><span class="k">Calibrate</span>: pick the range and screw OPEN, SHORT and LOAD onto <b>PORT 1</b> (the <b>CH0</b> connector) as asked. To check: with the LOAD on CH0, Antenna Check should read SWR 1.0.</li>
+<li>Screen upside down? <span class="k">Settings › Screen</span>. Jog moves the wrong way? <span class="k">Settings › Jog direction</span>.</li></ol></section>
+
+<section class="card"><h2>If something doesn't work</h2><ul>
+<li><b>"Browser not supported":</b> use Chrome or Edge on a computer.</li>
+<li><b>The browser's window is empty:</b> charge-only cable, unit switched off, or another program holding the port.</li>
+<li><b>"The unit didn't answer":</b> unplug and replug the cable and try again; check you picked the right COM.</li>
+<li><b>Linux:</b> if the port won't open, add your user to the <code>dialout</code> group and log in again.</li>
+<li><b>No suitable browser:</b> the same <a href="firmware/NanoVNA-V2_2-2.8-DipStick-test-0.4.bin">.bin</a> file flashes with NanoVNA-QT (<i>Device › Update firmware</i>) or with <code>bootload_firmware.py</code> from the repository.</li></ul></section>
+
+<section class="card"><h2>Going back to the stock firmware</h2>
+<p>Download the V2_2 firmware from <a href="https://nanorfe.com/nanovna-firmware.html">nanorfe.com</a>, put the unit in download mode (step 2), choose <b>Another .bin file</b> in step 3 and flash it. The page only accepts files built for address 0x08004000, which is what the NanoVNA V2 firmware is.</p></section>
+<footer>DipStick: Dude Tested (HamRadioDude) · V2 port: ukbodypilot · 2.8" port: miertink · <a href="https://github.com/miertink/NanoVNA-V2-DipStick">source and releases</a> · GPL-3.0</footer>
+</main>
+
+<!-- the flasher: one copy, moved into the visible language's .slot -->
+<div id="flasher" class="flasher">
+<fieldset>
+<label><input type="radio" name="fw" value="dip" checked><span data-t="fw_dip"></span></label>
+<label><input type="radio" name="fw" value="file"><span data-t="fw_file"></span></label>
+<input type="file" id="file" accept=".bin" hidden>
+<div id="fwinfo" class="fwinfo"></div>
+</fieldset>
+<label><input type="checkbox" id="c1"><span data-t="chk_model"></span></label>
+<label><input type="checkbox" id="c2"><span data-t="chk_risk"></span></label>
+<div class="btns">
+<button id="bConn" class="btn" data-t="b_conn"></button>
+<button id="bBoot" class="btn alt" data-t="b_boot" hidden></button>
+<button id="bFlash" class="btn go" data-t="b_flash" disabled></button>
+</div>
+<div class="bar"><div id="prog"></div></div>
+<p id="status" class="status" role="status"></p>
+<details><summary data-t="log"></summary><pre id="log"></pre></details>
+</div>
+</div>
+
+<script src="flasher.js"></script>
+<script>
+"use strict";
+var FW = { name: "NanoVNA-V2_2-2.8-DipStick-test-0.4.bin",
+           sha256: "6379f4a189f3a0cd708c27aeb9cd59e176e0e2294b816755e21db3e80d2bbc2d" };
+
+var S = {
+pt: { fw_dip: "DipStick 2,8\" versão de teste 0.4 (recomendado)", fw_file: "Outro arquivo .bin (por exemplo, o firmware original)",
+  chk_model: "Meu aparelho é um NanoVNA V2_2 com tela de 2,8\".", chk_risk: "Li o aviso: gravo por minha conta e risco.",
+  b_conn: "Conectar", b_boot: "Reiniciar em modo download", b_flash: "Gravar", log: "detalhes técnicos",
+  nosupport: "Este navegador não grava pela USB. Use o Chrome ou o Edge num computador.",
+  need_chk: "Marque as duas caixas acima.", cancel: "Nenhuma porta escolhida.",
+  busy: "Não consegui abrir a porta. Feche outros programas que usem o NanoVNA (NanoVNA-QT, Saver) e tente de novo.",
+  noanswer: "O aparelho não respondeu. Confira se escolheu a COM certa, tire e ponha o cabo e tente de novo.",
+  boot: "Conectado: o NanoVNA está no modo download. Pode gravar.",
+  app: "Conectado, mas o NanoVNA está no firmware normal. Coloque-o no modo download (passo 2) e clique em Conectar de novo, ou, se ele já roda o DipStick, clique em Reiniciar em modo download.",
+  rebooting: "Reiniciando no modo download…", noboot: "Ele não entrou no modo download. Use o menu ou o jog (passo 2) e clique em Conectar de novo.",
+  writing: "Gravando… não desligue nem tire o cabo.", done: "Pronto! O firmware foi gravado e o aparelho está reiniciando. Siga o passo 4.",
+  fail: "A gravação parou. O aparelho continua no modo download: tire e ponha o cabo, clique em Conectar e grave de novo.",
+  lost: "A conexão caiu. Reconecte o cabo e clique em Conectar.",
+  variant: "Este aparelho não é um NanoVNA V2_2 (variante {v}). Gravação cancelada.",
+  variant_q: "O aparelho informa a variante {v}, não a do V2_2 (0x02). Gravar mesmo assim?",
+  loading: "carregando…", fetch_fail: "Não consegui baixar o firmware. Recarregue a página.",
+  hash_bad: "O arquivo baixado não confere (SHA-256). Recarregue a página.", pick: "Escolha um arquivo .bin.",
+  img_small: "Este arquivo é pequeno demais para ser um firmware.", img_big: "Este arquivo é grande demais para o NanoVNA V2_2.",
+  img_vector: "Este arquivo não é um firmware do NanoVNA V2 para o endereço 0x08004000. Não vou gravá-lo.",
+  leave: "A gravação está em andamento." },
+es: { fw_dip: "DipStick 2,8\" versión de prueba 0.4 (recomendado)", fw_file: "Otro archivo .bin (por ejemplo, el firmware original)",
+  chk_model: "Mi equipo es un NanoVNA V2_2 con pantalla de 2,8\".", chk_risk: "Leí el aviso: grabo bajo mi propia responsabilidad.",
+  b_conn: "Conectar", b_boot: "Reiniciar en modo descarga", b_flash: "Grabar", log: "detalles técnicos",
+  nosupport: "Este navegador no puede grabar por USB. Usa Chrome o Edge en un ordenador.",
+  need_chk: "Marca las dos casillas de arriba.", cancel: "No se eligió ningún puerto.",
+  busy: "No pude abrir el puerto. Cierra otros programas que usen el NanoVNA (NanoVNA-QT, Saver) y prueba otra vez.",
+  noanswer: "El equipo no respondió. Comprueba que elegiste el COM correcto, desconecta y conecta el cable y prueba otra vez.",
+  boot: "Conectado: el NanoVNA está en modo descarga. Ya puedes grabar.",
+  app: "Conectado, pero el NanoVNA está en el firmware normal. Ponlo en modo descarga (paso 2) y pulsa Conectar otra vez o, si ya tiene DipStick, pulsa Reiniciar en modo descarga.",
+  rebooting: "Reiniciando en modo descarga…", noboot: "No entró en modo descarga. Usa el menú o el jog (paso 2) y pulsa Conectar otra vez.",
+  writing: "Grabando… no apagues ni quites el cable.", done: "¡Listo! El firmware está grabado y el equipo se está reiniciando. Sigue el paso 4.",
+  fail: "La grabación se detuvo. El equipo sigue en modo descarga: desconecta y conecta el cable, pulsa Conectar y graba de nuevo.",
+  lost: "Se perdió la conexión. Reconecta el cable y pulsa Conectar.",
+  variant: "Este equipo no es un NanoVNA V2_2 (variante {v}). Grabación cancelada.",
+  variant_q: "El equipo informa la variante {v}, no la del V2_2 (0x02). ¿Grabar igualmente?",
+  loading: "cargando…", fetch_fail: "No pude descargar el firmware. Recarga la página.",
+  hash_bad: "El archivo descargado no coincide (SHA-256). Recarga la página.", pick: "Elige un archivo .bin.",
+  img_small: "Este archivo es demasiado pequeño para ser un firmware.", img_big: "Este archivo es demasiado grande para el NanoVNA V2_2.",
+  img_vector: "Este archivo no es un firmware de NanoVNA V2 para la dirección 0x08004000. No lo voy a grabar.",
+  leave: "La grabación está en curso." },
+en: { fw_dip: "DipStick 2.8\" test version 0.4 (recommended)", fw_file: "Another .bin file (the stock firmware, for example)",
+  chk_model: "My unit is a NanoVNA V2_2 with the 2.8\" screen.", chk_risk: "I've read the disclaimer: I flash at my own risk.",
+  b_conn: "Connect", b_boot: "Restart in download mode", b_flash: "Flash", log: "technical details",
+  nosupport: "This browser can't flash over USB. Use Chrome or Edge on a computer.",
+  need_chk: "Tick both boxes above.", cancel: "No port chosen.",
+  busy: "Couldn't open the port. Close other programs using the NanoVNA (NanoVNA-QT, Saver) and try again.",
+  noanswer: "The unit didn't answer. Check you picked the right COM, unplug and replug the cable and try again.",
+  boot: "Connected: the NanoVNA is in download mode. Ready to flash.",
+  app: "Connected, but the NanoVNA is running its normal firmware. Put it in download mode (step 2) and click Connect again or, if it already runs DipStick, click Restart in download mode.",
+  rebooting: "Restarting in download mode…", noboot: "It didn't enter download mode. Use the menu or the jog (step 2) and click Connect again.",
+  writing: "Flashing… don't switch off or pull the cable.", done: "Done! The firmware is written and the unit is restarting. Go on to step 4.",
+  fail: "Flashing stopped. The unit is still in download mode: unplug and replug the cable, click Connect and flash again.",
+  lost: "The connection dropped. Plug the cable back in and click Connect.",
+  variant: "This unit is not a NanoVNA V2_2 (variant {v}). Flashing cancelled.",
+  variant_q: "The unit reports variant {v}, not the V2_2's (0x02). Flash anyway?",
+  loading: "loading…", fetch_fail: "Couldn't download the firmware. Reload the page.",
+  hash_bad: "The downloaded file doesn't match (SHA-256). Reload the page.", pick: "Choose a .bin file.",
+  img_small: "This file is too small to be a firmware.", img_big: "This file is too big for the NanoVNA V2_2.",
+  img_vector: "This file is not a NanoVNA V2 firmware for address 0x08004000. I won't flash it.",
+  leave: "Flashing is in progress." }
+};
+
+var V = window.VnaFlash, $ = function (id) { return document.getElementById(id); };
+var lang = "en", link = null, dev = null, busy = false;
+var img = { bytes: null, name: "", hash: "", err: null, loading: false };
+var st = { key: "", args: null, kind: "" };
+
+function tr(key, args) {
+    var s = S[lang][key] || key;
+    if (args) for (var k in args) s = s.replace("{" + k + "}", args[k]);
+    return s;
+}
+function hex2(n) { return "0x" + ("0" + n.toString(16)).slice(-2); }
+function log(s) { var p = $("log"); p.textContent += s + "\n"; p.scrollTop = p.scrollHeight; }
+function status(key, kind, args) { st = { key: key, args: args, kind: kind || "" }; drawStatus(); }
+function drawStatus() { var e = $("status"); e.textContent = st.key ? tr(st.key, st.args) : ""; e.className = "status " + st.kind; }
+
+function drawImage() {
+    var e = $("fwinfo");
+    if (img.loading) { e.textContent = tr("loading"); e.className = "fwinfo"; return; }
+    if (img.err) { e.textContent = tr(img.err); e.className = "fwinfo bad"; return; }
+    if (!img.bytes) { e.textContent = fwChoice() == "file" ? tr("pick") : ""; e.className = "fwinfo"; return; }
+    e.textContent = img.name + " · " + img.bytes.length.toLocaleString() + " B" +
+        (img.hash ? " · SHA-256 " + img.hash.slice(0, 8) + "…" + img.hash.slice(-5) : "");
+    e.className = "fwinfo ok";
+}
+function refresh() {
+    var checked = $("c1").checked && $("c2").checked;
+    $("bConn").disabled = busy || !!link && !!dev && dev.boot;
+    $("bFlash").disabled = busy || !checked || !link || !dev || !dev.boot || !img.bytes || !!img.err;
+    $("bBoot").hidden = !(link && dev && !dev.boot);
+    $("bBoot").disabled = busy;
+    document.querySelectorAll("#flasher input").forEach(function (i) { i.disabled = busy; });
+}
+function fwChoice() { return document.querySelector("input[name=fw]:checked").value; }
+
+/* firmware */
+async function loadBundled() {
+    img = { bytes: null, name: FW.name, hash: "", err: null, loading: true }; drawImage(); refresh();
+    try {
+        var r = await fetch("firmware/" + FW.name, { cache: "no-cache" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        var b = new Uint8Array(await r.arrayBuffer());
+        var h = crypto.subtle ? await V.sha256hex(b) : "";
+        log("firmware " + FW.name + ": " + b.length + " B, sha256 " + (h || "n/a"));
+        img = { bytes: b, name: FW.name, hash: h, loading: false,
+                err: h && h !== FW.sha256 ? "hash_bad" : V.checkImage(b) };
+    } catch (e) {
+        log("fetch: " + e.message);
+        img = { bytes: null, name: FW.name, hash: "", err: "fetch_fail", loading: false };
+    }
+    drawImage(); refresh();
+}
+async function loadFile(f) {
+    var b = new Uint8Array(await f.arrayBuffer());
+    var h = crypto.subtle ? await V.sha256hex(b) : "";
+    log("file " + f.name + ": " + b.length + " B, sha256 " + (h || "n/a"));
+    img = { bytes: b, name: f.name, hash: h, err: V.checkImage(b), loading: false };
+    drawImage(); refresh();
+}
+document.querySelectorAll("input[name=fw]").forEach(function (r) {
+    r.addEventListener("change", function () {
+        if (fwChoice() == "dip") loadBundled();
+        else { img = { bytes: null, name: "", hash: "", err: null }; drawImage(); refresh(); $("file").click(); }
+    });
+});
+$("file").addEventListener("change", function () { if (this.files[0]) loadFile(this.files[0]); });
+$("fwinfo").addEventListener("click", function () { if (fwChoice() == "file" && !busy) $("file").click(); });
+$("c1").addEventListener("change", refresh);
+$("c2").addEventListener("change", refresh);
+
+/* connection */
+async function dropLink() {
+    var l = link; link = null; dev = null;
+    if (l) await l.close();
+}
+async function attach(port) {
+    var l = new V.Link(port);
+    try { await l.open(); } catch (e) { log("open: " + e.message); return "busy"; }
+    var p = null;
+    try { p = await V.probe(l); } catch (e) { log("probe: " + e.message); }
+    if (!p) { await l.close(); return "noanswer"; }
+    log("variant " + hex2(p.variant) + ", protocol " + hex2(p.protocol) + ", hw " + p.hw +
+        ", fw " + (p.boot ? "bootloader v" + p.fwMinor : p.fwMajor + "." + p.fwMinor));
+    link = l; dev = p;
+    return p.boot ? "boot" : "app";
+}
+$("bConn").addEventListener("click", async function () {
+    if (!("serial" in navigator)) { status("nosupport", "err"); return; }
+    if (!($("c1").checked && $("c2").checked)) { status("need_chk", "warn"); return; }
+    var port;
+    try { port = await navigator.serial.requestPort({ filters: [V.USB_FILTER] }); }
+    catch (e) { status("cancel", "warn"); return; }
+    busy = true; refresh(); status("", "");
+    await dropLink();
+    var r = await attach(port);
+    busy = false;
+    status(r, r == "boot" ? "ok" : r == "app" ? "warn" : "err");
+    refresh();
+});
+
+/* DipStick: the reboot command takes it into the bootloader; the bootloader
+   comes back with the same USB identity, so the permission still holds */
+$("bBoot").addEventListener("click", async function () {
+    busy = true; refresh(); status("rebooting", "warn");
+    try { await V.reboot(link); } catch (e) {}
+    await dropLink();
+    var end = Date.now() + 12000, r = "noboot";
+    await V.sleep(1500);
+    while (Date.now() < end) {
+        var ports = await navigator.serial.getPorts();
+        for (var i = 0; i < ports.length && r != "boot"; i++) {
+            var inf = ports[i].getInfo();
+            if (inf.usbVendorId !== V.USB_FILTER.usbVendorId || inf.usbProductId !== V.USB_FILTER.usbProductId) continue;
+            var a = await attach(ports[i]);
+            if (a == "boot") r = "boot";
+            else if (a == "app") await dropLink();
+        }
+        if (r == "boot") break;
+        await V.sleep(700);
+    }
+    busy = false;
+    status(r, r == "boot" ? "ok" : "err");
+    refresh();
+});
+
+$("bFlash").addEventListener("click", async function () {
+    if (!img.bytes || img.err || !dev || !dev.boot) return;
+    if (dev.variant !== 0x02) {
+        if (fwChoice() == "dip") { status("variant", "err", { v: hex2(dev.variant) }); return; }
+        if (!confirm(tr("variant_q", { v: hex2(dev.variant) }))) return;
+    }
+    busy = true; refresh(); status("writing", "warn");
+    window.onbeforeunload = function () { return tr("leave"); };
+    var t0 = Date.now();
+    log("writing " + img.name + " at 0x08004000");
+    try {
+        await V.writeImage(link, img.bytes, function (done, total) {
+            $("prog").style.width = (100 * done / total).toFixed(1) + "%";
+        });
+        await V.reboot(link);
+        log("written in " + ((Date.now() - t0) / 1000).toFixed(1) + " s, reboot sent");
+        await dropLink();
+        status("done", "ok");
+    } catch (e) {
+        log("write: " + e.message);
+        await dropLink();
+        status("fail", "err");
+    }
+    window.onbeforeunload = null;
+    busy = false; refresh();
+});
+
+if ("serial" in navigator) {
+    navigator.serial.addEventListener("disconnect", function (e) {
+        if (link && e.target === link.port && !busy) {
+            link = null; dev = null; status("lost", "warn"); refresh();
+        }
+    });
+}
+
+/* language: the link (#pt, #es, #en), else the browser's, else English */
+function setLang(l) {
+    if (!/^(pt|es|en)$/.test(l)) l = "en";
+    lang = l;
+    document.documentElement.lang = l;
+    document.querySelectorAll("main").forEach(function (m) {
+        m.classList.toggle("on", m.lang == l);
+        if (m.lang == l) m.querySelector(".slot").appendChild($("flasher"));
+    });
+    document.querySelectorAll(".flags a").forEach(function (a) { a.classList.toggle("on", a.dataset.l == l); });
+    document.querySelectorAll("#flasher [data-t]").forEach(function (e) { e.textContent = tr(e.dataset.t); });
+    drawImage(); drawStatus();
+}
+function hashLang() { var m = location.hash.match(/(pt|es|en)$/); return m ? m[1] : ""; }
+setLang(hashLang() || (navigator.language || "en").slice(0, 2).toLowerCase());
+window.addEventListener("hashchange", function () { var l = hashLang(); if (l) setLang(l); });
+if (!("serial" in navigator)) status("nosupport", "err");
+loadBundled();
+</script>
+</body>
+</html>

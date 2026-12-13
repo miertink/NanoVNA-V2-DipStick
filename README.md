@@ -7,9 +7,11 @@ This branch ports DipStick to the **NanoVNA V2_2 with the 2.8" screen**
 so the fonts are unchanged. The 2.8" has half the area, so some secondary
 information was trimmed.
 
-**Download:** [test 0.4 release](../../releases/tag/v2_2-2.8-test-0.4), a
-ready-to-flash `.bin` with flashing steps. Experimental, unofficial firmware:
-download and use at your own risk.
+**Flash it from the browser:** <https://miertink.github.io/NanoVNA-V2-DipStick/>
+(Chrome or Edge, nothing to install; step-by-step guide in English, Portuguese
+and Spanish, from finding the COM port to entering download mode). The same
+`.bin` is in the [test 0.4 release](../../releases/tag/v2_2-2.8-test-0.4).
+Experimental, unofficial firmware: download and use at your own risk.
 
 Status: runs on a real unit (screens, touch, jog, calibration, Antenna Check,
 SWR Chart). A few screens still need small layout tweaks, and the RF readings
