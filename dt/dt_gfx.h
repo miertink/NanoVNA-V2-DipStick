@@ -14,8 +14,13 @@
 #include <stdbool.h>
 #include "dt_fonts.h"
 
-#define DT_W 320
+#ifdef DISPLAY_ST7796
+#define DT_W 320                     // 4" panels: layout grid 320 x 480 portrait
 #define DT_H 480
+#else
+#define DT_W 240                     // 2.8" V2_2 (ILI9341, 320 x 240 landscape)
+#define DT_H 320
+#endif
 
 // The screens are laid out on a 320 x 480 grid. A denser panel draws the same layout with
 // more real pixels: DT_SCALE2 is real pixels per layout pixel, times two.

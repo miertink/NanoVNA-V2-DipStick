@@ -262,7 +262,7 @@ void dt_touch_position(int *x, int *y) { *x = touch_x; *y = touch_y; }
 // hard to reach at the bezel, and they can't tell a panel whose X and Y are
 // swapped. The crosses are TOUCH_INSET in from the corners, and the third one
 // shows a swap.
-constexpr int TOUCH_INSET = 40;
+constexpr int TOUCH_INSET = LCD_WIDTH >= 480 ? 40 : 28;
 struct touch_pt { int x, y; };
 
 static bool touch_lifted(uint32_t us) {                     // nothing touching for this long (a bounce restarts it)
@@ -297,8 +297,10 @@ static void cross_screen(int cx, int cy, const char *msg) {
 	ili9341_fill(0, 0, LCD_WIDTH, LCD_HEIGHT, 0x0000);
 	ili9341_line(cx - 16, cy, cx + 16, cy);
 	ili9341_line(cx, cy - 16, cx, cy + 16);
-	ili9341_drawstring(msg, 130, LCD_HEIGHT / 2 - 10);
-	ili9341_drawstring("Press the jog in to cancel", 130, LCD_HEIGHT / 2 + 10);
+	// 5x7 glyphs: centre the longer of the two lines for this panel width
+	const int tx = (LCD_WIDTH - 26 * 5) / 2;
+	ili9341_drawstring(msg, tx, LCD_HEIGHT / 2 - 10);
+	ili9341_drawstring("Press the jog in to cancel", tx, LCD_HEIGHT / 2 + 10);
 }
 // counts over span pixels -> counts per 16 pixels, rounded
 static int touch_scale(int d, int span) { return (d * 16 + (d < 0 ? -span : span) / 2) / span; }
@@ -350,11 +352,11 @@ void dt_ui_mode_normal(void) {}
 // The bootloader never touches the screen and the panel keeps its picture
 // through the reset, so draw what the bootloader can't: like the stock
 // firmware's DFU text, this stays up until the unit restarts. Drawn in the
-// current (portrait, 320 x 480) rotation: the driver doesn't clip to LCD_WIDTH.
+// current portrait rotation: the driver doesn't clip to LCD_WIDTH.
 void ui_enter_dfu(void) {
 	ili9341_spi_wait_bulk();
 	ili9341_spi_buffer = ili9341_spi_buffers;
-	ili9341_fill(0, 0, 320, 480, RGB565(0, 0, 0));
+	ili9341_fill(0, 0, LCD_HEIGHT, LCD_WIDTH, RGB565(0, 0, 0));   // portrait
 	ili9341_set_background(RGB565(0, 0, 0));
 	ili9341_set_foreground(RGB565(255, 212, 0));            // DipStick yellow
 	ili9341_drawstring_size("FIRMWARE", 16, 40, 3);
