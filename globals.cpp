@@ -28,7 +28,11 @@ config_t config = {
 #endif
   .ui_options =        DEFAULT_UI_OPTIONS,  // SAA-2N (Zeenko) panel is mounted 180 deg: build with -DDEFAULT_UI_OPTIONS=UI_OPTIONS_FLIP
 #ifdef DT_V2
+#ifdef DISPLAY_ST7796
   .dt =                { {0, 0x01, 0}, 0, 0 },  // DipStick flags: DT_FLAG_ROT_ALT = upright on the SAA-2N
+#else
+  .dt =                { {0, 0x00, 0}, 0, 0 },  // 2.8" V2_2: the panel is not turned, the default portrait is upright
+#endif
 #endif
   .checksum =          0
 };
