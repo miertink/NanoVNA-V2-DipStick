@@ -1,5 +1,28 @@
 # DipStick for the NanoVNA V2_2 (Zeenko SAA-2N)
 
+## This fork: the 2.8" NanoVNA V2_2 (S-A-A-2)
+
+This branch ports DipStick to the **NanoVNA V2_2 with the 2.8" screen**
+(GD32F303, ILI9341, 320x240). Both panels have about the same pixel density,
+so the fonts are unchanged. The 2.8" has half the area, so some secondary
+information was trimmed.
+
+**Download:** [test 0.4 release](../../releases/tag/v2_2-2.8-test-0.4), a
+ready-to-flash `.bin` with flashing steps. Experimental, unofficial firmware:
+download and use at your own risk.
+
+Status: runs on a real unit (screens, touch, jog, calibration, Antenna Check,
+SWR Chart). A few screens still need small layout tweaks, and the RF readings
+are still being compared with the stock firmware.
+
+| Antenna Check | Main menu | SWR Chart (40 m) | On the unit |
+|---|---|---|---|
+| ![Antenna Check on the 2.8" V2_2](doc/img/nano_ssa2_1.jpeg) | ![Main menu on the 2.8" V2_2](doc/img/nano_ssa2_2.jpeg) | ![SWR Chart on the 2.8" V2_2](doc/img/nano_ssa2_3.jpeg) | ![The 2.8" V2_2 running DipStick](doc/img/nano_ssa2_4.jpeg) |
+
+The rest of this README is the upstream text, for the 4" SAA-2N.
+
+---
+
 Turn a 4" NanoVNA V2_2, such as the Zeenko **SAA-2N**, into an easy handheld
 antenna analyzer: pick a band, read the SWR. Calibration walks you through it,
 one part at a time.
