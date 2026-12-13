@@ -297,8 +297,8 @@ static void cross_screen(int cx, int cy, const char *msg) {
 	ili9341_fill(0, 0, LCD_WIDTH, LCD_HEIGHT, 0x0000);
 	ili9341_line(cx - 16, cy, cx + 16, cy);
 	ili9341_line(cx, cy - 16, cx, cy + 16);
-	// 5x7 glyphs: centre the longer of the two lines for this panel width
-	const int tx = (LCD_WIDTH - 26 * 5) / 2;
+	// 2.8": centre the longer line (26 5x7 glyphs); the 4" keeps upstream's x = 130
+	const int tx = LCD_WIDTH >= 480 ? 130 : (LCD_WIDTH - 26 * 5) / 2;
 	ili9341_drawstring(msg, tx, LCD_HEIGHT / 2 - 10);
 	ili9341_drawstring("Press the jog in to cancel", tx, LCD_HEIGHT / 2 + 10);
 }

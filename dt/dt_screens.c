@@ -147,6 +147,17 @@ static int key_count(const dt_model_t *m) {
 // the main action is the one just left of it; the rest keep their order.
 static int key_index(int n, int pos) { return n > 1 ? (pos + 1) % n : pos; }   // screen position -> index in keys[]
 
+#if !DT_SMALL
+// 4": every key an equal share, the main action twice that (kept as upstream has it)
+static void key_geometry(const dt_model_t *m, int pos, int *x, int *w) {
+  int n = key_count(m);
+  int wide = (m->key_wide_last && n > 1) ? n - 2 : -1;   // the main action takes double width
+  int units = n + (wide >= 0 ? 1 : 0);
+  int u = DT_W / (units ? units : 1);
+  *x = (pos + (wide >= 0 && pos > wide ? 1 : 0)) * u;
+  *w = (pos == n - 1) ? DT_W - *x : (pos == wide ? 2 * u : u);
+}
+#else
 static void key_geometry_equal(const dt_model_t *m, int pos, int *x, int *w) {
   int n = key_count(m);
   int wide = (m->key_wide_last && n > 1) ? n - 2 : -1;   // the main action takes double width
@@ -156,18 +167,15 @@ static void key_geometry_equal(const dt_model_t *m, int pos, int *x, int *w) {
   *w = (pos == n - 1) ? DT_W - *x : (pos == wide ? 2 * u : u);
 }
 
-#if DT_SMALL
 #define KEY_PAD 10                      // button inset (4) plus a few pixels each side
 static int key_label_w(const dt_model_t *m, int k) {
   const char *s = m->keys[k];
   if (s[0] == DT_KEY_DOWN[0] || s[0] == DT_KEY_UP[0]) return 18;
   return dt_text_width(&dt_font_bodyb, s);
 }
-#endif
 
 static void key_geometry(const dt_model_t *m, int pos, int *x, int *w) {
   key_geometry_equal(m, pos, x, w);
-#if DT_SMALL
   // 2.8": if a label overflows its equal share (Cable Check: MENU, COAX, M,
   // TABLE, MEASURE in 240 px), each key gets its label's width plus an equal
   // share of what is left. Screens whose labels fit keep the equal layout.
@@ -185,8 +193,8 @@ static void key_geometry(const dt_model_t *m, int pos, int *x, int *w) {
   for (int p = 0; p < pos; p++) kx += key_label_w(m, key_index(n, p)) + extra / n;
   *x = kx;
   *w = (pos == n - 1) ? DT_W - kx : key_label_w(m, key_index(n, pos)) + extra / n;
-#endif
 }
+#endif
 
 // Which key (index in keys[]) is drawn at this x
 int dt_key_at(const dt_model_t *m, int x) {
@@ -255,8 +263,11 @@ static int wrap(int x, int y, int w, const dt_font_t *f, dt_color_t c, const cha
     }
     if (!fit) fit = len;
     memcpy(line, s, fit); line[fit] = 0;
-    // never run a paragraph under the key row (the 2.8" panel is half the area)
+#if DT_SMALL
+    // 2.8": never run a paragraph under the key row (the panel is half the area).
+    // Behind DT_SMALL so the 4" builds stay byte for byte those of upstream.
     if (y + lines * line_h + line_h > DT_KEYS_Y - 2) { dt_help_clipped = 1; break; }
+#endif
     dt_text(x, y + lines * line_h, f, c, DT_LEFT, dt_strdup(line));
     lines++;
     s += fit;
@@ -1309,10 +1320,10 @@ static void build_cable(const dt_model_t *m) {
   highlight(y, h, T->accent);
 #if DT_SMALL
   const char *lab = shorted ? "DISTANCE" : "LENGTH";
-#else
-  const char *lab = shorted ? "DISTANCE TO SHORT" : "LENGTH";
-#endif
   dt_text(18, y + 8, &dt_font_small, T->muted, DT_LEFT, lab);
+#else
+  dt_text(18, y + 8, &dt_font_small, T->muted, DT_LEFT, shorted ? "DISTANCE TO SHORT" : "LENGTH");
+#endif
   if (m->cab_busy) dt_text(18, y + 34, &dt_font_big, T->accent_text, DT_LEFT, "Measuring...");
   else if (ok && !alias) {
     float v = m->cab_feet ? m->cab_len * 3.28084f : m->cab_len;
