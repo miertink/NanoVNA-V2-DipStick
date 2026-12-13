@@ -76,7 +76,7 @@ pre{margin:6px 0 0;max-height:180px;overflow:auto;background:#0d0e12;padding:8px
 <p class="lead">O DipStick é um firmware de analisador de antenas: SWR, ajuste e gráficos em telas simples. Esta página grava o DipStick no seu NanoVNA direto pelo navegador: sem instalar programas, sem compilar.</p>
 
 <section class="card risk"><h2>Aviso</h2>
-<p>Firmware <b>não oficial e experimental</b> (versão de teste 0.5). O download e a gravação são <b>por sua conta e risco</b>: o autor não se responsabiliza por danos ao aparelho, perda de dados ou medidas erradas. O bootloader do NanoVNA não é tocado na gravação, então sempre dá para voltar ao firmware original (veja o fim da página).</p></section>
+<p>Firmware <b>não oficial e experimental</b> (versão de teste 0.6). O download e a gravação são <b>por sua conta e risco</b>: o autor não se responsabiliza por danos ao aparelho, perda de dados ou medidas erradas. O bootloader do NanoVNA não é tocado na gravação, então sempre dá para voltar ao firmware original (veja o fim da página).</p></section>
 
 <section class="card"><h2>Você vai precisar de</h2><ul>
 <li>Um <b>NanoVNA V2_2 com tela de 2,8"</b> (S-A-A-2). No firmware original, <span class="k">CONFIG › VERSION</span> mostra <i>Board: NanoVNA V2_2</i>. Não serve para NanoVNA-H, H4, V2 Plus4 nem para o SAA-2N de 4".</li>
@@ -122,7 +122,7 @@ pre{margin:6px 0 0;max-height:180px;overflow:auto;background:#0d0e12;padding:8px
 <li><b>A janela do navegador vem vazia:</b> cabo só de carga, aparelho desligado ou outro programa usando a porta.</li>
 <li><b>"O aparelho não respondeu":</b> tire e ponha o cabo e tente de novo; confira se escolheu a COM certa.</li>
 <li><b>Linux:</b> se a porta não abrir, adicione seu usuário ao grupo <code>dialout</code> e entre de novo na sessão.</li>
-<li><b>Sem navegador compatível:</b> o mesmo arquivo <a href="firmware/NanoVNA-V2_2-2.8-DipStick-test-0.5.bin">.bin</a> grava pelo NanoVNA-QT (<i>Device › Update firmware</i>) ou pelo <code>bootload_firmware.py</code> do repositório.</li></ul></section>
+<li><b>Sem navegador compatível:</b> o mesmo arquivo <a href="firmware/NanoVNA-V2_2-2.8-DipStick-test-0.6.bin">.bin</a> grava pelo NanoVNA-QT (<i>Device › Update firmware</i>) ou pelo <code>bootload_firmware.py</code> do repositório.</li></ul></section>
 
 <section class="card"><h2>Voltar ao firmware original</h2>
 <p>Baixe o firmware do V2_2 em <a href="https://nanorfe.com/nanovna-firmware.html">nanorfe.com</a>, coloque o aparelho no modo download (passo 2), escolha <b>Outro arquivo .bin</b> no passo 3 e grave. A página só aceita arquivos feitos para o endereço 0x08004000, que é o caso do firmware do NanoVNA V2.</p></section>
@@ -135,7 +135,7 @@ pre{margin:6px 0 0;max-height:180px;overflow:auto;background:#0d0e12;padding:8px
 <p class="lead">DipStick es un firmware de analizador de antenas: ROE, ajuste y gráficos en pantallas sencillas. Esta página graba DipStick en tu NanoVNA directamente desde el navegador: sin instalar programas, sin compilar.</p>
 
 <section class="card risk"><h2>Aviso</h2>
-<p>Firmware <b>no oficial y experimental</b> (versión de prueba 0.5). La descarga y la grabación son <b>bajo tu propia responsabilidad</b>: el autor no responde por daños al equipo, pérdida de datos ni medidas erróneas. La grabación no toca el bootloader del NanoVNA, así que siempre se puede volver al firmware original (ver el final de la página).</p></section>
+<p>Firmware <b>no oficial y experimental</b> (versión de prueba 0.6). La descarga y la grabación son <b>bajo tu propia responsabilidad</b>: el autor no responde por daños al equipo, pérdida de datos ni medidas erróneas. La grabación no toca el bootloader del NanoVNA, así que siempre se puede volver al firmware original (ver el final de la página).</p></section>
 
 <section class="card"><h2>Necesitarás</h2><ul>
 <li>Un <b>NanoVNA V2_2 con pantalla de 2,8"</b> (S-A-A-2). En el firmware original, <span class="k">CONFIG › VERSION</span> muestra <i>Board: NanoVNA V2_2</i>. No sirve para NanoVNA-H, H4, V2 Plus4 ni para el SAA-2N de 4".</li>
@@ -181,7 +181,7 @@ pre{margin:6px 0 0;max-height:180px;overflow:auto;background:#0d0e12;padding:8px
 <li><b>La ventana del navegador sale vacía:</b> cable solo de carga, equipo apagado u otro programa usando el puerto.</li>
 <li><b>"El equipo no respondió":</b> desconecta y conecta el cable y prueba otra vez; comprueba que elegiste el COM correcto.</li>
 <li><b>Linux:</b> si el puerto no abre, añade tu usuario al grupo <code>dialout</code> y vuelve a iniciar sesión.</li>
-<li><b>Sin navegador compatible:</b> el mismo archivo <a href="firmware/NanoVNA-V2_2-2.8-DipStick-test-0.5.bin">.bin</a> se graba con NanoVNA-QT (<i>Device › Update firmware</i>) o con <code>bootload_firmware.py</code> del repositorio.</li></ul></section>
+<li><b>Sin navegador compatible:</b> el mismo archivo <a href="firmware/NanoVNA-V2_2-2.8-DipStick-test-0.6.bin">.bin</a> se graba con NanoVNA-QT (<i>Device › Update firmware</i>) o con <code>bootload_firmware.py</code> del repositorio.</li></ul></section>
 
 <section class="card"><h2>Volver al firmware original</h2>
 <p>Descarga el firmware del V2_2 en <a href="https://nanorfe.com/nanovna-firmware.html">nanorfe.com</a>, pon el equipo en modo descarga (paso 2), elige <b>Otro archivo .bin</b> en el paso 3 y graba. La página solo acepta archivos hechos para la dirección 0x08004000, como el firmware del NanoVNA V2.</p></section>
@@ -194,7 +194,7 @@ pre{margin:6px 0 0;max-height:180px;overflow:auto;background:#0d0e12;padding:8px
 <p class="lead">DipStick is an antenna analyser firmware: SWR, tuning and charts on simple screens. This page puts DipStick on your NanoVNA straight from the browser: nothing to install, no compiling.</p>
 
 <section class="card risk"><h2>Disclaimer</h2>
-<p><b>Unofficial, experimental</b> firmware (test version 0.5). Downloading and flashing it is <b>at your own risk</b>: the author is not liable for damage to the unit, lost data or wrong readings. Flashing never touches the NanoVNA's bootloader, so you can always go back to the stock firmware (see the end of this page).</p></section>
+<p><b>Unofficial, experimental</b> firmware (test version 0.6). Downloading and flashing it is <b>at your own risk</b>: the author is not liable for damage to the unit, lost data or wrong readings. Flashing never touches the NanoVNA's bootloader, so you can always go back to the stock firmware (see the end of this page).</p></section>
 
 <section class="card"><h2>You will need</h2><ul>
 <li>A <b>NanoVNA V2_2 with the 2.8" screen</b> (S-A-A-2). On the stock firmware, <span class="k">CONFIG › VERSION</span> shows <i>Board: NanoVNA V2_2</i>. Not for the NanoVNA-H, H4, V2 Plus4 or the 4" SAA-2N.</li>
@@ -240,7 +240,7 @@ pre{margin:6px 0 0;max-height:180px;overflow:auto;background:#0d0e12;padding:8px
 <li><b>The browser's window is empty:</b> charge-only cable, unit switched off, or another program holding the port.</li>
 <li><b>"The unit didn't answer":</b> unplug and replug the cable and try again; check you picked the right COM.</li>
 <li><b>Linux:</b> if the port won't open, add your user to the <code>dialout</code> group and log in again.</li>
-<li><b>No suitable browser:</b> the same <a href="firmware/NanoVNA-V2_2-2.8-DipStick-test-0.5.bin">.bin</a> file flashes with NanoVNA-QT (<i>Device › Update firmware</i>) or with <code>bootload_firmware.py</code> from the repository.</li></ul></section>
+<li><b>No suitable browser:</b> the same <a href="firmware/NanoVNA-V2_2-2.8-DipStick-test-0.6.bin">.bin</a> file flashes with NanoVNA-QT (<i>Device › Update firmware</i>) or with <code>bootload_firmware.py</code> from the repository.</li></ul></section>
 
 <section class="card"><h2>Going back to the stock firmware</h2>
 <p>Download the V2_2 firmware from <a href="https://nanorfe.com/nanovna-firmware.html">nanorfe.com</a>, put the unit in download mode (step 2), choose <b>Another .bin file</b> in step 3 and flash it. The page only accepts files built for address 0x08004000, which is what the NanoVNA V2 firmware is.</p></section>
@@ -271,11 +271,11 @@ pre{margin:6px 0 0;max-height:180px;overflow:auto;background:#0d0e12;padding:8px
 <script src="flasher.js"></script>
 <script>
 "use strict";
-var FW = { name: "NanoVNA-V2_2-2.8-DipStick-test-0.5.bin",
-           sha256: "ef50743640bb8ce7a47836bb4f80854eb5b41aa483c26b756c0677aedf849830" };
+var FW = { name: "NanoVNA-V2_2-2.8-DipStick-test-0.6.bin",
+           sha256: "f83233655f1a5ea77cb1086aa3334111bf4c2e318e9fba240036c6d77149f623" };
 
 var S = {
-pt: { fw_dip: "DipStick 2,8\" versão de teste 0.5 (recomendado)", fw_file: "Outro arquivo .bin (por exemplo, o firmware original)",
+pt: { fw_dip: "DipStick 2,8\" versão de teste 0.6 (recomendado)", fw_file: "Outro arquivo .bin (por exemplo, o firmware original)",
   chk_model: "Meu aparelho é um NanoVNA V2_2 com tela de 2,8\".", chk_risk: "Li o aviso: gravo por minha conta e risco.",
   b_conn: "Conectar", b_boot: "Reiniciar em modo download", b_flash: "Gravar", log: "detalhes técnicos",
   nosupport: "Este navegador não grava pela USB. Use o Chrome ou o Edge num computador.",
@@ -295,7 +295,7 @@ pt: { fw_dip: "DipStick 2,8\" versão de teste 0.5 (recomendado)", fw_file: "Out
   img_small: "Este arquivo é pequeno demais para ser um firmware.", img_big: "Este arquivo é grande demais para o NanoVNA V2_2.",
   img_vector: "Este arquivo não é um firmware do NanoVNA V2 para o endereço 0x08004000. Não vou gravá-lo.",
   leave: "A gravação está em andamento." },
-es: { fw_dip: "DipStick 2,8\" versión de prueba 0.5 (recomendado)", fw_file: "Otro archivo .bin (por ejemplo, el firmware original)",
+es: { fw_dip: "DipStick 2,8\" versión de prueba 0.6 (recomendado)", fw_file: "Otro archivo .bin (por ejemplo, el firmware original)",
   chk_model: "Mi equipo es un NanoVNA V2_2 con pantalla de 2,8\".", chk_risk: "Leí el aviso: grabo bajo mi propia responsabilidad.",
   b_conn: "Conectar", b_boot: "Reiniciar en modo descarga", b_flash: "Grabar", log: "detalles técnicos",
   nosupport: "Este navegador no puede grabar por USB. Usa Chrome o Edge en un ordenador.",
@@ -315,7 +315,7 @@ es: { fw_dip: "DipStick 2,8\" versión de prueba 0.5 (recomendado)", fw_file: "O
   img_small: "Este archivo es demasiado pequeño para ser un firmware.", img_big: "Este archivo es demasiado grande para el NanoVNA V2_2.",
   img_vector: "Este archivo no es un firmware de NanoVNA V2 para la dirección 0x08004000. No lo voy a grabar.",
   leave: "La grabación está en curso." },
-en: { fw_dip: "DipStick 2.8\" test version 0.5 (recommended)", fw_file: "Another .bin file (the stock firmware, for example)",
+en: { fw_dip: "DipStick 2.8\" test version 0.6 (recommended)", fw_file: "Another .bin file (the stock firmware, for example)",
   chk_model: "My unit is a NanoVNA V2_2 with the 2.8\" screen.", chk_risk: "I've read the disclaimer: I flash at my own risk.",
   b_conn: "Connect", b_boot: "Restart in download mode", b_flash: "Flash", log: "technical details",
   nosupport: "This browser can't flash over USB. Use Chrome or Edge on a computer.",
