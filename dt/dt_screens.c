@@ -310,7 +310,15 @@ static void build_list(const dt_model_t *m, int row_h) {
     dt_text(x, y + (row_h - dt_font_big.height) / 2, &dt_font_big, sel ? T->accent_text : T->text, DT_LEFT, it->label);
     int r = DT_W - 14;
     if (sel) { tri_right(r - 4, y + row_h / 2, 6, T->accent_text); r -= 16; }
+#if DT_SMALL
+    // 2.8": a value (and its rating) that would run into the label is left out
+    // (the band groups: "Other services" leaves no room for "Air . Marine . GMRS . CB")
+    // (rating: 5 squares of 9 px at a 12 px pitch, 10 px before the value = 67)
+    if (it->value && x + dt_text_width(&dt_font_big, it->label) + 8 +
+        dt_text_width(&dt_font_small, it->value) + (it->stars ? 67 : 0) <= r) {
+#else
     if (it->value) {
+#endif
       dt_color_t vc = it->value_good ? T->good : it->value_warn ? T->warn : (sel ? T->accent_text : T->muted);
       dt_text(r, y + (row_h - dt_font_small.height) / 2, &dt_font_small, vc, DT_RIGHT, it->value);
       if (it->stars) rating(r - dt_text_width(&dt_font_small, it->value) - 10, y + (row_h - 9) / 2, 9, it->stars);
