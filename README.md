@@ -10,7 +10,7 @@ information was trimmed.
 **Flash it from the browser:** <https://miertink.github.io/NanoVNA-V2-DipStick/>
 (Chrome or Edge, nothing to install; step-by-step guide in English, Portuguese
 and Spanish, from finding the COM port to entering download mode). The same
-`.bin` is in the [test 0.4 release](../../releases/tag/v2_2-2.8-test-0.4).
+`.bin` is in the [test 0.5 release](../../releases/tag/v2_2-2.8-test-0.5).
 Experimental, unofficial firmware: download and use at your own risk.
 
 Status: runs on a real unit (screens, touch, jog, calibration, Antenna Check,
