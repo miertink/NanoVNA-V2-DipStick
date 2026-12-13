@@ -147,13 +147,45 @@ static int key_count(const dt_model_t *m) {
 // the main action is the one just left of it; the rest keep their order.
 static int key_index(int n, int pos) { return n > 1 ? (pos + 1) % n : pos; }   // screen position -> index in keys[]
 
-static void key_geometry(const dt_model_t *m, int pos, int *x, int *w) {
+static void key_geometry_equal(const dt_model_t *m, int pos, int *x, int *w) {
   int n = key_count(m);
   int wide = (m->key_wide_last && n > 1) ? n - 2 : -1;   // the main action takes double width
   int units = n + (wide >= 0 ? 1 : 0);
   int u = DT_W / (units ? units : 1);
   *x = (pos + (wide >= 0 && pos > wide ? 1 : 0)) * u;
   *w = (pos == n - 1) ? DT_W - *x : (pos == wide ? 2 * u : u);
+}
+
+#if DT_SMALL
+#define KEY_PAD 10                      // button inset (4) plus a few pixels each side
+static int key_label_w(const dt_model_t *m, int k) {
+  const char *s = m->keys[k];
+  if (s[0] == DT_KEY_DOWN[0] || s[0] == DT_KEY_UP[0]) return 18;
+  return dt_text_width(&dt_font_bodyb, s);
+}
+#endif
+
+static void key_geometry(const dt_model_t *m, int pos, int *x, int *w) {
+  key_geometry_equal(m, pos, x, w);
+#if DT_SMALL
+  // 2.8": if a label overflows its equal share (Cable Check: MENU, COAX, M,
+  // TABLE, MEASURE in 240 px), each key gets its label's width plus an equal
+  // share of what is left. Screens whose labels fit keep the equal layout.
+  int n = key_count(m), total = 0;
+  bool fits = true;
+  for (int p = 0; p < n; p++) {
+    int px, pw, lw = key_label_w(m, key_index(n, p));
+    key_geometry_equal(m, p, &px, &pw);
+    if (lw + KEY_PAD > pw) fits = false;
+    total += lw;
+  }
+  int extra = DT_W - total;
+  if (fits || extra < n * KEY_PAD) return;
+  int kx = 0;
+  for (int p = 0; p < pos; p++) kx += key_label_w(m, key_index(n, p)) + extra / n;
+  *x = kx;
+  *w = (pos == n - 1) ? DT_W - kx : key_label_w(m, key_index(n, pos)) + extra / n;
+#endif
 }
 
 // Which key (index in keys[]) is drawn at this x
@@ -487,8 +519,15 @@ static void build_check(const dt_model_t *m) {
     }
 #endif
   } else if (ok) {
+#if DT_SMALL
+    // 2.8": a single 30 px row, so the reason goes beside NO DIP in two short lines
+    dt_text(18, y + (ah - dt_font_bodyb.height) / 2, &dt_font_bodyb, T->para, DT_LEFT, "NO DIP");
+    dt_text(DT_W - 14, y + 1, &dt_font_small, T->muted, DT_RIGHT, "Broadband antenna,");
+    dt_text(DT_W - 14, y + 14, &dt_font_small, T->muted, DT_RIGHT, "dummy load or lossy coax.");
+#else
     dt_text(18, y + 5, &dt_font_bodyb, T->para, DT_LEFT, "NO DIP");
     dt_text(18, y + 22, &dt_font_small, T->muted, DT_LEFT, "Broadband antenna, dummy load or lossy coax.");
+#endif
   }
   dt_hline(0, y + ah - 1, DT_W, 2, T->border);
 #if !DT_SMALL        // 2.8": the sweep graph lives on the SWR Chart screen
@@ -1104,32 +1143,37 @@ int dt_chart_hit(const dt_model_t *m, int x, int y) {
 static void build_chart(const dt_model_t *m) {
   char b1[24], b2[24];
   // Marker readout
-  int y = DT_STATUS_H, h = 90;
+#if DT_SMALL
+  // 2.8": the card ends where the chart starts (it ran 16 px into it)
+  int y = DT_STATUS_H, h = DT_CHART_Y - DT_STATUS_H, ty = 18, zy = 54;
+#else
+  int y = DT_STATUS_H, h = 90, ty = 22, zy = 62;
+#endif
   highlight(y, h, T->accent);
   bool ok = m->chart_n >= 2;
   dt_text(18, y + 6, &dt_font_small, T->muted, DT_LEFT, "MARKER");
   if (ok) {
     char *p = dt_fmt_fixed(b1, m->mk_f / 1e6f, m->mk_f < 100000000U ? (DT_SMALL ? 3 : 4) : 3);
     cat(p, " MHz");
-    dt_text(18, y + 22, &dt_font_title, T->strong, DT_LEFT, dt_strdup(b1));
+    dt_text(18, y + ty, &dt_font_title, T->strong, DT_LEFT, dt_strdup(b1));
     if (m->swr < 9.995f) dt_fmt_fixed(b2, m->swr, 2); else strcpy(b2, "HI");
-    dt_text(DT_W - 14, y + (DT_SMALL ? 28 : 22), DT_SMALL ? &dt_font_big : &dt_font_title, m->swr <= 1.5f ? T->good : m->swr <= 2 ? T->text : T->warn, DT_RIGHT, dt_strdup(b2));
+    dt_text(DT_W - 14, y + (DT_SMALL ? ty + 6 : 22), DT_SMALL ? &dt_font_big : &dt_font_title, m->swr <= 1.5f ? T->good : m->swr <= 2 ? T->text : T->warn, DT_RIGHT, dt_strdup(b2));
     dt_text(DT_W - 14, y + 6, &dt_font_small, T->muted, DT_RIGHT, "SWR");
     p = cat(b1, "Z ");
     p = dt_fmt_fixed(p, m->r, 1);
     p = cat(p, m->x < 0 ? " " MINUS " j" : " + j");
     p = dt_fmt_fixed(p, m->x < 0 ? -m->x : m->x, 1);
     cat(p, " " OHM);
-    dt_text(18, y + 62, &dt_font_body, T->text, DT_LEFT, dt_strdup(b1));
+    dt_text(18, y + zy, &dt_font_body, T->text, DT_LEFT, dt_strdup(b1));
 #if DT_SMALL
     // 2.8": no free line under the chart, so the warning takes the return loss's place
-    if (!m->cal) dt_text(DT_W - 14, y + 62, &dt_font_body, T->warn, DT_RIGHT, "NO CAL");
+    if (!m->cal) dt_text(DT_W - 14, y + zy, &dt_font_body, T->warn, DT_RIGHT, "NO CAL");
     else
 #endif
     if (m->swr > 1.0005f && m->swr < 99) {             // return loss from SWR
       float g = (m->swr - 1) / (m->swr + 1);
       p = cat(b2, "RL "); p = dt_fmt_fixed(p, -20.0f * log10f(g), 1); cat(p, " dB");
-      dt_text(DT_W - 14, y + 62, &dt_font_body, T->muted, DT_RIGHT, dt_strdup(b2));
+      dt_text(DT_W - 14, y + zy, &dt_font_body, T->muted, DT_RIGHT, dt_strdup(b2));
     }
   } else
     dt_text(18, y + 30, &dt_font_body, T->para, DT_LEFT, "Sweeping...");
@@ -1263,10 +1307,26 @@ static void build_cable(const dt_model_t *m) {
   bool ok = (m->cab_flags & 0x01) && !(m->cab_flags & 0x04) && !m->cab_busy;   // valid, not loaded
   bool alias = m->cab_flags & 0x08, shorted = m->cab_flags & 0x02;
   highlight(y, h, T->accent);
-  dt_text(18, y + 8, &dt_font_small, T->muted, DT_LEFT, shorted ? "DISTANCE TO SHORT" : "LENGTH");
+#if DT_SMALL
+  const char *lab = shorted ? "DISTANCE" : "LENGTH";
+#else
+  const char *lab = shorted ? "DISTANCE TO SHORT" : "LENGTH";
+#endif
+  dt_text(18, y + 8, &dt_font_small, T->muted, DT_LEFT, lab);
   if (m->cab_busy) dt_text(18, y + 34, &dt_font_big, T->accent_text, DT_LEFT, "Measuring...");
   else if (ok && !alias) {
     float v = m->cab_feet ? m->cab_len * 3.28084f : m->cab_len;
+#if DT_SMALL
+    // 2.8": the number gets the whole width. The verdict moves up beside the
+    // label and the other unit follows the label ("212.4" ft ran into both)
+    dt_fmt_fixed(b1, v, v < 10 ? 2 : v < 1000 ? 1 : 0);
+    int w = dt_text_width(&dt_font_huge, b1);
+    dt_text(14, y + 22, &dt_font_huge, T->strong, DT_LEFT, dt_strdup(b1));
+    dt_text(14 + w + 6, y + 62, &dt_font_big, T->text, DT_LEFT, m->cab_feet ? "ft" : "m");
+    fmt_len(b2, m->cab_len, !m->cab_feet);
+    dt_text(18 + dt_text_width(&dt_font_small, lab) + 8, y + 8, &dt_font_small, T->text, DT_LEFT, dt_strdup(b2));
+    dt_text(DT_W - 14, y + 3, &dt_font_big, shorted ? T->warn : T->good, DT_RIGHT, shorted ? "SHORT" : "OPEN END");
+#else
     dt_fmt_fixed(b1, v, v < 10 ? 2 : 1);
     int w = dt_text_width(&dt_font_huge, b1);
     dt_text(14, y + 22, &dt_font_huge, T->strong, DT_LEFT, dt_strdup(b1));
@@ -1274,6 +1334,7 @@ static void build_cable(const dt_model_t *m) {
     fmt_len(b2, m->cab_len, !m->cab_feet);
     dt_text(DT_W - 14, y + 66, &dt_font_body, T->muted, DT_RIGHT, dt_strdup(b2));
     dt_text(DT_W - 14, y + 26, &dt_font_big, shorted ? T->warn : T->good, DT_RIGHT, shorted ? "SHORT" : "OPEN END");
+#endif
   } else
     dt_text(18, y + 40, &dt_font_big, T->muted, DT_LEFT, m->cab_flags ? (alias ? "Too long" : "Far end loaded") : "-");
   y += h;
@@ -1302,13 +1363,22 @@ static void build_cable(const dt_model_t *m) {
   }
   y += 12;
   const char *msg =
+#if DT_SMALL
+      // 2.8": two lines fit above the keys; wrap() drops the rest
+      m->cab_nocal ? "Calibrate first: Calibrate > HF all bands." :
+      (m->cab_flags & 0x04) ? "The far end is loaded: disconnect the antenna or load and measure again." :
+      alias ? "Too long for this sweep. Check very long runs in sections." :
+      !m->cab_flags ? "Cable on PORT 1, far end open. Pick COAX, then press MEASURE." :
+      shorted ? "Reads as a short. If the far end is open, look for a fault at this distance." :
+      "Loss is one way, through the whole cable.";
+#else
       m->cab_nocal ? "Needs a calibration first: Calibrate > HF all bands (and VHF/UHF for short cables and 146 MHz loss)." :
       (m->cab_flags & 0x04) ? "Most of the signal is soaked up at the far end: an antenna or load is still connected. Disconnect it and measure again." :
       alias ? "Longer than this sweep can follow. Try again: very long runs may need to be checked in sections." :
       !m->cab_flags ? "Connect the cable to PORT 1 and leave the far end open (nothing on it). Press COAX, tap a cable or press CUSTOM, then press MEASURE." :
       shorted ? "The far end reads as a short. If it should be open, there is a short (or crushed spot) at this distance." :
-      (DT_SMALL ? "Loss is one way, through the whole cable."
-                : "Length uses the coax type's velocity factor. Loss is one way, through the whole cable. TABLE: loss on every band.");
+      "Length uses the coax type's velocity factor. Loss is one way, through the whole cable. TABLE: loss on every band.";
+#endif
   wrap(18, y, DT_W - 36, DT_SMALL ? &dt_font_small : &dt_font_body, T->para, msg, DT_SMALL ? 15 : 18);
   soft_keys(m);
 }
