@@ -16,6 +16,9 @@
 #include "../flash.hpp"
 #include "../ili9341.hpp"
 #include "../uihw.hpp"
+#ifndef DISPLAY_ST7796
+#include <board.hpp>
+#endif
 #include "../ui.hpp"
 #include "../plot.hpp"
 #include "dt_shared.h"
@@ -205,9 +208,37 @@ static uint16_t btn_status, btn_release;
 static int touch_phase;                                     // 1: a press is waiting to be reported
 static int touch_x, touch_y;
 
+#ifndef DISPLAY_ST7796
+// 2.8": PENIRQ alone is not a touch. On the real unit, a hand on the S11/S21
+// connectors couples enough noise to pull it low, and the junk position that
+// comes with it often lands on the title (HELP). A real press also shows as
+// pressure: z = Z1 + 4095 - Z2 is near 0 with nothing on the panel and in the
+// hundreds or more under a finger or stylus (the XPT2046 datasheet's touch
+// resistance measurement, as in the Stoffregen XPT2046_Touchscreen library).
+constexpr int TOUCH_Z_MIN = 300;
+static uint16_t xpt_read12(uint8_t ctrl) {                  // one 12-bit conversion, DFR, PENIRQ left on
+	board::xpt2046.spiTransfer(ctrl, 8);
+	uint32_t hi = board::xpt2046.spiTransfer(0, 8);
+	uint32_t lo = board::xpt2046.spiTransfer(0, 8);
+	return (uint16_t)((((hi << 8) | lo) >> 3) & 0x0fff);
+}
+static int touch_z(void) {
+	board::xpt2046.spiSetCS(true);
+	int z1 = xpt_read12(0xB0);                              // A = 011: Z1
+	int z2 = xpt_read12(0xC0);                              // A = 100: Z2
+	board::xpt2046.spiSetCS(false);
+	return z1 + 4095 - z2;
+}
+static bool touch_raw(uint16_t &x, uint16_t &y) {
+	return UIHW::touchPosition(x, y) && touch_z() >= TOUCH_Z_MIN;
+}
+#else
+static inline bool touch_raw(uint16_t &x, uint16_t &y) { return UIHW::touchPosition(x, y); }
+#endif
+
 static bool read_touch(int *x, int *y) {                     // calibrated landscape pixels (V2 ui.cpp)
 	uint16_t rx, ry;
-	if (!UIHW::touchPosition(rx, ry)) return false;
+	if (!touch_raw(rx, ry)) return false;
 	if (config.ui_options & UI_OPTIONS_TOUCH_SWAP) { uint16_t t = rx; rx = ry; ry = t; }
 	if (!config.touch_cal[2] || !config.touch_cal[3]) return false;      // not calibrated: no divide by zero
 	int px = (int(rx) - config.touch_cal[0]) * 16 / config.touch_cal[2];
@@ -269,7 +300,7 @@ static bool touch_lifted(uint32_t us) {                     // nothing touching 
 	uint16_t x, y;                                          // never the result: a read during the lift is garbage
 	uint32_t t0 = systemTimeCounter;
 	while (systemTimeCounter - t0 < us)
-		if (UIHW::touchPosition(x, y)) return false;
+		if (touch_raw(x, y)) return false;
 	return true;
 }
 // One touch: the average of the first reads of a firm press. false: cancelled with the jog.
@@ -283,7 +314,7 @@ static bool wait_touch_raw(touch_pt *p) {
 		if (!e.isTouchPress()) continue;
 		int sx = 0, sy = 0, n = 0;
 		uint16_t x, y;
-		while (n < N && UIHW::touchPosition(x, y)) { sx += x; sy += y; n++; }
+		while (n < N && touch_raw(x, y)) { sx += x; sy += y; n++; }
 		while (!touch_lifted(100000)) {}
 		evq_r = evq_w;
 		if (n < N) continue;                                // too short: wait for another
